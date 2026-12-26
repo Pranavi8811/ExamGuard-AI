@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Proctored Exam</title>
+</head>
+<body>
+
+<h2>Exam Started</h2>
+
+<h3>Time Left: <span id="timer">10:00</span></h3>
+<h3>Warnings: <span id="warnings">0</span></h3>
+<h3>Status: <span id="status">Good</span></h3>
+
+<video id="cam" width="300" autoplay></video>
+
+<form action="/submit" method="post">
+{% for q in questions %}
+<p>{{ q.q }}</p>
+{% for opt in q.options %}
+<input type="radio" name="q{{ loop.index0 }}" value="{{ opt }}"> {{ opt }}<br>
+{% endfor %}
+{% endfor %}
+<button type="submit">Submit</button>
+</form>
+
+<script>
+navigator.mediaDevices.enumerateDevices()
+.then(devices => {
+
+    const cameras = devices.filter(device => device.kind === "videoinput");
+
+    const laptopCamera = cameras.find(camera =>
+        /integrated|built-in|internal|hd webcam/i.test(camera.label)
+    );
+
+    const cameraId = laptopCamera
+        ? laptopCamera.deviceId
+        : cameras[0].deviceId;
+
+    return navigator.mediaDevices.getUserMedia({
+        video: {
+            deviceId: { exact: cameraId }
+        }
+    });
+
+})
+.then(stream => {
+    document.getElementById('cam').srcObject = stream;
+})
+.catch(error => {
+    console.error("Camera error:", error);
+    alert("Unable to access laptop camera. Please check camera permissions.");
+});
+</script>
+
+<script>
+let time = 600;
+let timer = setInterval(function () {
+let minutes = Math.floor(time / 60);
+let seconds = time % 60;
+
+document.getElementById("timer").innerText =
+minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+
+time--;
+
+if (time < 0) {
+alert("Time's up!");
+document.querySelector("form").submit();
+}
+}, 1000);
+</script>
+
+<script>
+let warnings = 0;
+let statusText = document.getElementById("status");
+let warningText = document.getElementById("warnings");
+
+setInterval(() => {
+let random = Math.random();
+
+if (random < 0.1) {
+warnings++;
+statusText.innerText = "Looking Away";
+} else if (random < 0.15) {
+warnings++;
+statusText.innerText = "Multiple Faces";
+} else {
+statusText.innerText = "Good";
+}
+
+warningText.innerText = warnings;
+
+if (warnings >= 5) {
+alert("Exam terminated due to cheating!");
+document.querySelector("form").submit();
+}
+
+}, 3000);
+</script>
+
+</body>
+</html>

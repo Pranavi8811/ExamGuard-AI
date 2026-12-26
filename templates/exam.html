@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamGuard AI — Live Proctored Examination</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="exam-body" data-page="exam">
+
+  <!-- Toast Notifications Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- TOP SECTION -->
+  <header class="exam-topbar">
+    <div class="container-exam exam-topbar-inner">
+      <div class="exam-brand-group">
+        <div class="brand">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ExamGuard AI" class="brand-mark">
+          <span class="brand-text">
+            <span class="brand-name">ExamGuard AI</span>
+            <span class="brand-tagline">Proctored Exam</span>
+          </span>
+        </div>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+
+        <div class="exam-session-meta">
+          <span class="exam-session-title">Online Proctoring Assessment</span>
+          <span class="exam-session-sub">
+            <span class="status-dot status-dot-live" aria-hidden="true"></span>
+            Live monitoring enabled
+          </span>
+        </div>
+      </div>
+
+      <!-- Exam Progress Indicator -->
+      <div class="exam-progress-wrap" aria-label="Examination Progress">
+        <div class="exam-progress-head">
+          <span>Exam Progress</span>
+          <span id="progress-text" class="tabular">0 / {{ questions|length }} Answered</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="{{ questions|length }}" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Student Name & Timer -->
+      <div class="exam-topbar-right">
+        <div class="student-pill" title="{{ name }}">
+          <span class="student-avatar" id="student-avatar">ST</span>
+          <span class="student-pill-name" id="student-name-display">{{ name }}</span>
+        </div>
+
+        <div class="timer-chip" id="timer-chip" aria-label="Time remaining">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span class="timer-chip-label">Time</span>
+          <span id="timer" class="timer-value tabular">10:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD -->
+  <main class="exam-shell">
+    <div class="container-exam exam-grid">
+
+      <!-- LEFT SECTION: Examination & Questions -->
+      <section class="exam-main-col" aria-label="Examination Questions">
+        <div class="card exam-header-bar">
+          <div>
+            <h1 class="exam-main-title">AI &amp; Online Proctoring Examination</h1>
+            <p class="exam-main-subtitle">Select the best answer for each question. Review flagged items anytime before submitting.</p>
+          </div>
+          <span class="badge badge-emerald tabular">{{ questions|length }} Questions · 1 Mark Each</span>
+        </div>
+
+        <!-- Existing Flask Submission Form (preserves action="/submit", method="post", and question radio names) -->
+        <form id="exam-form" action="/submit" method="post">
+          <div class="card question-card">
+            <div>
+              {% set option_letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+              {% for q in questions %}
+              {% set q_index = loop.index0 %}
+              <div class="question-slide{% if loop.first %} is-active{% endif %}" data-question-index="{{ q_index }}">
+                <div class="question-meta-row">
+                  <div class="question-meta-left">
+                    <span class="question-number-badge tabular">Question {{ loop.index }} of {{ questions|length }}</span>
+                    <span class="badge badge-sage" data-answered-pill>Unanswered</span>
+                  </div>
+
+                  <button type="button" class="flag-btn" data-flag-btn aria-label="Flag question {{ loop.index }} for review">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                      <line x1="4" y1="22" x2="4" y2="15"/>
+                    </svg>
+                    <span data-flag-label>Flag for Review</span>
+                  </button>
+                </div>
+
+                <h2 class="question-text">{{ q.q }}</h2>
+
+                <div class="options-list" role="radiogroup" aria-label="Options for question {{ loop.index }}">
+                  {% for opt in q.options %}
+                  <label class="option-card">
+                    <input
+                      type="radio"
+                      class="option-radio-native"
+                      name="q{{ q_index }}"
+                      value="{{ opt }}"
+                    >
+                    <span class="option-key">{{ option_letters[loop.index0] if loop.index0 < option_letters|length else loop.index }}</span>
+                    <span class="option-label-text">{{ opt }}</span>
+                    <span class="option-check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  </label>
+                  {% endfor %}
+                </div>
+
+                <div class="option-utility-row">
+                  <button type="button" class="clear-choice-btn" data-clear-choice>
+                    Clear selection
+                  </button>
+                  <span class="kbd-hint">
+                    Shortcuts: <span class="kbd">←</span> <span class="kbd">→</span> navigate · <span class="kbd">1</span>–<span class="kbd">4</span> select
+                  </span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- Question Navigation Footer -->
+            <div class="question-footer">
+              <div class="question-nav-buttons">
+                <button type="button" class="btn btn-outline" id="prev-btn" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"/>
+                    <path d="m12 19-7-7 7-7"/>
+                  </svg>
+                  Previous
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="next-btn">
+                  Next
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-primary" data-open-submit>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <path d="m9 11 3 3L22 4"/>
+                </svg>
+                Submit Examination
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Question Navigation Palette -->
+        <div class="card palette-card" aria-label="Question Navigation">
+          <div class="palette-header">
+            <h3 class="palette-title">Question Navigation</h3>
+            <div class="palette-legend">
+              <span class="legend-item"><span class="legend-swatch is-current"></span> Current</span>
+              <span class="legend-item"><span class="legend-swatch is-answered"></span> Answered</span>
+              <span class="legend-item"><span class="legend-swatch is-flagged"></span> Flagged</span>
+              <span class="legend-item"><span class="legend-swatch"></span> Unanswered</span>
+            </div>
+          </div>
+
+          <div class="question-palette-grid">
+            {% for q in questions %}
+            <button
+              type="button"
+              class="palette-btn tabular{% if loop.first %} is-current{% endif %}"
+              data-jump-index="{{ loop.index0 }}"
+              aria-label="Go to question {{ loop.index }}"
+            >
+              {{ loop.index }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SECTION: Live Monitoring Panel -->
+      <aside class="exam-monitor-col" aria-label="Proctoring Monitoring Panel">
+
+        <!-- Webcam Preview Card -->
+        <div class="card monitor-card">
+          <div class="monitor-card-head">
+            <h3 class="monitor-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z"/>
+                <rect x="1" y="5" width="15" height="14" rx="2"/>
+              </svg>
+              Live Webcam
+            </h3>
+            <span class="badge badge-sage" id="cam-status-badge">Connecting</span>
+          </div>
+
+          <div class="webcam-frame">
+            <video id="cam" class="webcam-video" autoplay playsinline muted></video>
+            <div class="webcam-reticle" aria-hidden="true">
+              <span class="tl"></span>
+              <span class="tr"></span>
+              <span class="bl"></span>
+              <span class="br"></span>
+            </div>
+            <div class="webcam-overlay-pill">
+              <span class="webcam-overlay-dot" id="cam-overlay-dot"></span>
+              <span id="cam-overlay-text">Connecting</span>
+            </div>
+
+            <div class="webcam-fallback" id="webcam-fallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+              <div class="webcam-fallback-title" id="webcam-fallback-title">Initializing Webcam</div>
+              <div class="webcam-fallback-desc" id="webcam-fallback-desc">Please allow camera access in your browser prompt to start monitoring.</div>
+              <button type="button" class="btn btn-secondary btn-sm" id="cam-retry-btn" style="display: none;">
+                Retry Camera
+              </button>
+            </div>
+          </div>
+
+          <div class="cam-meta-row">
+            <span class="cam-meta-label">Camera Device</span>
+            <span class="cam-device-name" id="cam-device-name">Detecting webcam...</span>
+          </div>
+        </div>
+
+        <!-- Monitoring & Warning Status Card -->
+        <div class="card monitor-card">
+          <div class="monitor-card-head">
+            <h3 class="monitor-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Proctoring Monitor
+            </h3>
+          </div>
+
+          <div class="monitor-status-list">
+            <div class="monitor-row">
+              <span class="monitor-row-label">Examination Status</span>
+              <span class="badge badge-emerald" id="exam-status-badge">In Progress</span>
+            </div>
+
+            <div class="monitor-row">
+              <span class="monitor-row-label">Monitoring Status</span>
+              <span class="badge badge-success" id="status-badge">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="status">Good</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="warning-box" id="warning-box">
+            <div class="warning-box-head">
+              <span class="warning-box-label">Warning Counter</span>
+              <div>
+                <span id="warnings" class="warning-count-readout tabular">0</span>
+                <span class="warning-count-max tabular">/ 5</span>
+              </div>
+            </div>
+            <div class="warning-segments" aria-hidden="true">
+              <span class="warning-seg"></span>
+              <span class="warning-seg"></span>
+              <span class="warning-seg"></span>
+              <span class="warning-seg"></span>
+              <span class="warning-seg"></span>
+            </div>
+          </div>
+
+          <div class="event-log">
+            <div class="event-log-title">Activity Log</div>
+            <div class="event-log-list" id="event-log-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Quick Summary & Submit Card -->
+        <div class="card monitor-card">
+          <div class="mini-stats-row">
+            <div class="mini-stat">
+              <div class="mini-stat-value tabular" id="stat-answered">0</div>
+              <div class="mini-stat-label">Answered</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-value tabular" id="stat-flagged">0</div>
+              <div class="mini-stat-label">Flagged</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-value tabular" id="stat-remaining">{{ questions|length }}</div>
+              <div class="mini-stat-label">Remaining</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" data-open-submit>
+            Submit Examination
+          </button>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Manual Submit Confirmation Modal -->
+  <div class="modal-backdrop" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <path d="m9 11 3 3L22 4"/>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="submit-modal-title">Submit your examination?</h2>
+      <p class="modal-desc" id="modal-warning-note">
+        Once submitted, your answers will be scored immediately and cannot be changed.
+      </p>
+
+      <div class="modal-summary">
+        <div class="mini-stat">
+          <div class="mini-stat-value tabular" id="modal-answered">0</div>
+          <div class="mini-stat-label">Answered</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-value tabular" id="modal-unanswered">0</div>
+          <div class="mini-stat-label">Unanswered</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-value tabular" id="modal-flagged">0</div>
+          <div class="mini-stat-label">Flagged</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancel-submit-btn">Continue Exam</button>
+        <button type="button" class="btn btn-primary" id="confirm-submit-btn">Confirm &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submitting / Auto-Submit Overlay Modal -->
+  <div class="modal-backdrop" id="autosubmit-modal" role="alertdialog" aria-modal="true" aria-labelledby="autosubmit-title">
+    <div class="modal-dialog">
+      <div class="modal-icon" id="autosubmit-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="autosubmit-title">Submitting Examination</h2>
+      <p class="modal-desc" id="autosubmit-desc" style="margin-bottom: 0;">
+        Please wait while your responses are securely submitted and scored.
+      </p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

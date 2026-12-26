@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamGuard AI — Secure Exams. Smarter Monitoring.</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="home">
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="ExamGuard AI Home">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ExamGuard AI" class="brand-mark">
+        <span class="brand-text">
+          <span class="brand-name">ExamGuard AI</span>
+          <span class="brand-tagline">Smart Proctoring</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#guidelines" class="nav-link">Guidelines</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="badge badge-emerald">
+          <span class="status-dot status-dot-live" aria-hidden="true"></span>
+          Monitoring Ready
+        </span>
+        <a href="#student-entry" class="btn btn-primary btn-sm" data-focus-entry>
+          Start Exam
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section" id="overview">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="badge badge-emerald">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            AI-Based Online Examination Platform
+          </span>
+
+          <h1 class="hero-title">
+            Secure Exams.<br>
+            <span class="hero-title-accent">Smarter Monitoring.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Conduct fair, reliable online assessments with automated webcam proctoring,
+            real-time anomaly alerts, timed question management, and instant result evaluation
+            in one calm, distraction-free workspace.
+          </p>
+
+          <!-- Student Entry Card -->
+          <div class="card entry-card" id="student-entry">
+            <div class="entry-card-header">
+              <h2 class="entry-card-title">Student Examination Entry</h2>
+              <span class="badge badge-sage">Session Ready</span>
+            </div>
+
+            <form action="/exam" method="post" class="entry-form" id="student-entry-form" novalidate>
+              <div class="form-field">
+                <label for="student-name" class="form-label">Student Full Name</label>
+                <div class="input-wrap">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                  <input
+                    type="text"
+                    id="student-name"
+                    name="name"
+                    class="form-input"
+                    placeholder="Enter your full name to begin"
+                    autocomplete="name"
+                    required
+                  >
+                </div>
+                <span class="entry-error" id="entry-error" role="alert"></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Start Examination
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/>
+                  <path d="m12 5 7 7-7 7"/>
+                </svg>
+              </button>
+            </form>
+
+            <div class="entry-meta">
+              <span class="entry-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                20 Questions
+              </span>
+              <span class="entry-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+                10 Minutes
+              </span>
+              <span class="entry-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 7l-7 5 7 5V7z"/>
+                  <rect x="1" y="5" width="15" height="14" rx="2"/>
+                </svg>
+                Camera Required
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SaaS Platform Preview Visual -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="preview-window">
+            <div class="preview-topbar">
+              <div class="preview-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <span class="preview-url">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                ExamGuard AI · Live Proctored Session
+              </span>
+              <span class="badge badge-success" style="font-size: 10px; padding: 3px 8px;">Secure</span>
+            </div>
+
+            <div class="preview-body">
+              <div class="preview-q-card">
+                <div class="preview-q-label">
+                  <span>QUESTION 01 / 20</span>
+                  <span>1 Mark</span>
+                </div>
+                <div class="preview-q-title">
+                  What is the primary goal of AI-based online proctoring?
+                </div>
+                <div class="preview-option is-selected">
+                  <span class="preview-radio"></span>
+                  <span>Monitoring exams</span>
+                </div>
+                <div class="preview-option">
+                  <span class="preview-radio"></span>
+                  <span>Manual attendance</span>
+                </div>
+                <div class="preview-option">
+                  <span class="preview-radio"></span>
+                  <span>File archiving</span>
+                </div>
+                <div class="preview-option">
+                  <span class="preview-radio"></span>
+                  <span>None of the above</span>
+                </div>
+              </div>
+
+              <div class="preview-monitor-col">
+                <div class="preview-cam">
+                  <div class="preview-cam-frame"></div>
+                  <span class="preview-cam-badge">
+                    <span class="dot"></span>
+                    Webcam Active
+                  </span>
+                  <svg class="preview-avatar-silhouette" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="8.5" r="4"/>
+                    <path d="M4.5 20.5c0-4 3.4-7 7.5-7s7.5 3 7.5 7"/>
+                  </svg>
+                </div>
+
+                <div class="preview-stat-grid">
+                  <div class="preview-stat-tile">
+                    <div class="preview-stat-k">Time Left</div>
+                    <div class="preview-stat-v tabular">10:00</div>
+                  </div>
+                  <div class="preview-stat-tile">
+                    <div class="preview-stat-k">Warnings</div>
+                    <div class="preview-stat-v tabular">0 / 5</div>
+                  </div>
+                </div>
+
+                <div class="preview-status-bar">
+                  <span>Monitoring Status</span>
+                  <span>Good</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Examination Overview Strip -->
+    <section class="metrics-strip" aria-label="Examination Specifications">
+      <div class="container">
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M16 13H8"/>
+                <path d="M16 17H8"/>
+              </svg>
+            </div>
+            <div>
+              <div class="metric-value tabular">20 Questions</div>
+              <div class="metric-label">Multiple-choice format</div>
+            </div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="metric-value tabular">10 Minutes</div>
+              <div class="metric-label">Countdown auto-submit</div>
+            </div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <path d="M12 9v4"/>
+                <path d="M12 17h.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="metric-value tabular">5 Warnings</div>
+              <div class="metric-label">Automated violation limit</div>
+            </div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <path d="m9 11 3 3L22 4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="metric-value">Instant Score</div>
+              <div class="metric-label">Automated grading report</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="landing-section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Platform Capabilities</span>
+          <h2 class="section-title">Built for trustworthy remote assessments</h2>
+          <p class="section-desc">
+            Every layer of ExamGuard AI is designed to protect academic integrity while keeping
+            the examination interface clear and effortless for students.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Secure Examination</h3>
+            <p class="feature-desc">
+              Structured 20-question assessment with live progress tracking, flag-for-review controls,
+              a strict 10-minute timer, and automatic submission when time expires.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z"/>
+                <rect x="1" y="5" width="15" height="14" rx="2"/>
+                <circle cx="8.5" cy="12" r="2.5"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Webcam Monitoring</h3>
+            <p class="feature-desc">
+              Direct integration with your laptop's built-in camera using standard browser
+              permissions, accompanied by real-time connection and feed status indicators.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Real-Time Alerts</h3>
+            <p class="feature-desc">
+              Continuous monitoring checks for gaze deviations and multiple faces, issuing live
+              warning notifications, timestamped logs, and automatic termination at 5 warnings.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examination Guidelines Section -->
+    <section class="landing-section" id="guidelines">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Before You Begin</span>
+          <h2 class="section-title">Examination guidelines</h2>
+          <p class="section-desc">
+            Review these rules carefully before starting. Following them ensures an uninterrupted,
+            fair proctored examination session.
+          </p>
+        </div>
+
+        <div class="guidelines-grid">
+          <div class="card guidelines-card">
+            <ol class="guideline-list">
+              <li class="guideline-item">
+                <span class="guideline-num">1</span>
+                <div>
+                  <h3 class="guideline-title">Enable Webcam Access</h3>
+                  <p class="guideline-text">Allow browser camera permission when prompted so your built-in laptop webcam stays active.</p>
+                </div>
+              </li>
+              <li class="guideline-item">
+                <span class="guideline-num">2</span>
+                <div>
+                  <h3 class="guideline-title">Stay in a Well-Lit Space</h3>
+                  <p class="guideline-text">Position yourself facing a light source so your face remains clearly visible inside the camera frame.</p>
+                </div>
+              </li>
+              <li class="guideline-item">
+                <span class="guideline-num">3</span>
+                <div>
+                  <h3 class="guideline-title">Remain Alone on Screen</h3>
+                  <p class="guideline-text">Ensure no other individuals appear behind or beside you during the entire examination.</p>
+                </div>
+              </li>
+              <li class="guideline-item">
+                <span class="guideline-num">4</span>
+                <div>
+                  <h3 class="guideline-title">Keep Focus on Your Screen</h3>
+                  <p class="guideline-text">Repeatedly looking away from the display will trigger warnings inside the monitoring panel.</p>
+                </div>
+              </li>
+              <li class="guideline-item">
+                <span class="guideline-num">5</span>
+                <div>
+                  <h3 class="guideline-title">Manage Your 10-Minute Timer</h3>
+                  <p class="guideline-text">Use the question navigation palette to jump between questions and submit before time runs out.</p>
+                </div>
+              </li>
+              <li class="guideline-item">
+                <span class="guideline-num">6</span>
+                <div>
+                  <h3 class="guideline-title">Automatic Submission Policy</h3>
+                  <p class="guideline-text">The exam submits automatically when the timer reaches 0:00 or when 5 warnings are recorded.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="readiness-card">
+            <h3 class="readiness-title">Pre-Exam Readiness Check</h3>
+            <p class="readiness-subtitle">Confirm these quick items before entering the exam room.</p>
+
+            <div class="checklist">
+              <label class="checklist-item">
+                <input type="checkbox">
+                <span>Built-in laptop webcam is uncovered and ready</span>
+              </label>
+              <label class="checklist-item">
+                <input type="checkbox">
+                <span>Seated in a quiet, well-lit environment</span>
+              </label>
+              <label class="checklist-item">
+                <input type="checkbox">
+                <span>10 uninterrupted minutes available</span>
+              </label>
+            </div>
+
+            <a href="#student-entry" class="btn btn-outline btn-block" data-focus-entry>
+              Enter Student Name &amp; Start
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ExamGuard AI" class="brand-mark" style="width: 30px; height: 30px;">
+        <span class="brand-text">
+          <span class="brand-name" style="font-size: 14px;">ExamGuard AI</span>
+          <span class="brand-tagline">Secure Online Examination Platform</span>
+        </span>
+      </div>
+      <p class="footer-meta">Powered by Flask &amp; AI-Assisted Browser Proctoring · Emerald &amp; Ivory Edition</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

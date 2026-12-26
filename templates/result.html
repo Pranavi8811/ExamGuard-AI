@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamGuard AI — Examination Result</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="result">
+
+  {% set pct = ((score / total) * 100) | round(0) | int if total > 0 else 0 %}
+  {% if pct >= 80 %}
+    {% set perf_label = 'Excellent' %}
+    {% set perf_tier = 'tier-excellent' %}
+    {% set perf_badge = 'badge-success' %}
+    {% set perf_message = 'Outstanding mastery of online examination and AI proctoring concepts. Great job completing the assessment with focus.' %}
+  {% elif pct >= 60 %}
+    {% set perf_label = 'Good' %}
+    {% set perf_tier = 'tier-good' %}
+    {% set perf_badge = 'badge-emerald' %}
+    {% set perf_message = 'Solid performance across the assessment. Review a few remaining concepts to reach the top score tier.' %}
+  {% elif pct >= 40 %}
+    {% set perf_label = 'Fair' %}
+    {% set perf_tier = 'tier-fair' %}
+    {% set perf_badge = 'badge-warning' %}
+    {% set perf_message = 'A reasonable attempt. Revisiting the core proctoring guidelines and retaking the assessment can help boost your score.' %}
+  {% else %}
+    {% set perf_label = 'Needs Improvement' %}
+    {% set perf_tier = 'tier-needs' %}
+    {% set perf_badge = 'badge-danger' %}
+    {% set perf_message = 'You have completed the examination. Consider reviewing the study material and retaking the assessment when ready.' %}
+  {% endif %}
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="ExamGuard AI Home">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ExamGuard AI" class="brand-mark">
+        <span class="brand-text">
+          <span class="brand-name">ExamGuard AI</span>
+          <span class="brand-tagline">Assessment Report</span>
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('home') }}" class="btn btn-outline btn-sm">Return to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="result-main">
+    <div class="container">
+      <div class="result-wrapper">
+
+        <!-- Hero Completion Card -->
+        <section class="card result-hero-card">
+          <div class="result-hero-content">
+            <span class="result-completed-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <path d="m9 11 3 3L22 4"/>
+              </svg>
+              Examination Completed
+            </span>
+
+            <h1 class="result-title">Your assessment result is ready</h1>
+
+            <p class="result-subtitle">{{ perf_message }}</p>
+
+            <div class="result-student-line" id="result-student-line">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+              <span>Candidate: <span id="result-student-name"></span></span>
+            </div>
+          </div>
+
+          <!-- Animated Percentage Ring -->
+          <div class="score-ring-wrap" aria-label="Score percentage {{ pct }} percent">
+            <svg class="score-ring-svg" viewBox="0 0 168 168">
+              <circle class="score-ring-track" cx="84" cy="84" r="68"></circle>
+              <circle
+                class="score-ring-progress {{ perf_tier }}"
+                id="score-ring-progress"
+                cx="84"
+                cy="84"
+                r="68"
+                data-pct="{{ pct }}"
+              ></circle>
+            </svg>
+            <div class="score-ring-center">
+              <span class="score-ring-pct tabular">{{ pct }}%</span>
+              <span class="score-ring-label">Accuracy</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4-Metric Score Breakdown -->
+        <section class="result-stats-grid" aria-label="Score Breakdown">
+          <div class="card result-stat-card">
+            <span class="result-stat-label">Student Score</span>
+            <span class="result-stat-value tabular">{{ score }}</span>
+            <span class="result-stat-note">Correct answers</span>
+          </div>
+
+          <div class="card result-stat-card">
+            <span class="result-stat-label">Total Marks</span>
+            <span class="result-stat-value tabular">{{ total }}</span>
+            <span class="result-stat-note">1 mark per question</span>
+          </div>
+
+          <div class="card result-stat-card">
+            <span class="result-stat-label">Percentage</span>
+            <span class="result-stat-value tabular">{{ pct }}%</span>
+            <span class="result-stat-note tabular">{{ score }} / {{ total }} achieved</span>
+          </div>
+
+          <div class="card result-stat-card">
+            <span class="result-stat-label">Performance</span>
+            <div style="margin-top: 4px;">
+              <span class="badge {{ perf_badge }}" style="font-size: 13px; padding: 6px 12px;">
+                {{ perf_label }}
+              </span>
+            </div>
+            <span class="result-stat-note">Automated rating</span>
+          </div>
+        </section>
+
+        <!-- Performance Indicator Bar -->
+        <section class="card performance-card">
+          <div class="performance-card-head">
+            <h2 class="performance-title">Performance Indicator</h2>
+            <span class="badge {{ perf_badge }} tabular">{{ pct }}% · {{ perf_label }}</span>
+          </div>
+
+          <div class="perf-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}">
+            <div class="perf-bar-fill {{ perf_tier }}" id="perf-bar-fill" data-pct="{{ pct }}" style="width: {{ pct }}%;"></div>
+          </div>
+
+          <div class="perf-scale-labels">
+            <span>Needs Improvement</span>
+            <span>Fair (40%+)</span>
+            <span>Good (60%+)</span>
+            <span>Excellent (80%+)</span>
+          </div>
+
+          <!-- Session Summary Metadata (populated from client sessionStorage when available) -->
+          <div class="session-summary-strip" id="session-summary-strip"></div>
+        </section>
+
+        <!-- Actions Bar -->
+        <section class="card result-actions-card">
+          <p class="result-actions-note">
+            Want to improve your score? Retake the proctored examination or return to the student portal.
+          </p>
+
+          <div class="result-actions-buttons">
+            <form action="/exam" method="post" id="retake-form" style="margin: 0;">
+              <input type="hidden" name="name" id="retake-name" value="">
+              <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+                Retake Examination
+              </button>
+            </form>
+
+            <a href="{{ url_for('home') }}" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              Return to Home
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
